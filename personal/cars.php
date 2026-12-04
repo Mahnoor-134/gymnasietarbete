@@ -14,11 +14,14 @@ $cars = getCars();
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cars</title>
+    <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body>
 
     <nav class="nav">
@@ -35,52 +38,56 @@ $cars = getCars();
 
     <h1> Available Cars</h1>
 
-    <table>
-        <thead>
-            <tr>
-               <th>Car ID</th>
-            <th>Car Model</th>
-            <th>Car Brand</th>
-            <th>Car Year</th>
-            <th>Car Color</th>
-            <th>Meter Reading</th>
-            <th>Number of rental days</th>
-            <th>Price per day</th>
-            <th>Included km per day</th>
-            <th>Extra km price</th>
-            <th>Base cost (Days × Price)</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php
-        while ($row = $cars->fetch(PDO::FETCH_ASSOC)) {
+    <div class="car-grid">
+        <?php while ($car = $cars->fetch(PDO::FETCH_ASSOC)): 
             $base_cost = calculate_total_price(
-                $row['number_of_rental_days'],
-                $row['price_per_day'],
-                $row['included_km_per_day'],
-                $row['extra_km_price'],
-                0
+            $car['number_of_rental_days'],
+            $car['price_per_day'],
+            $car['included_km_per_day'],
+            $car['extra_km_price'],
+            0
             );
+            $image = !empty($car['image']) ? $car['image'] : 'default-car.jpg';
+         
+             ?>
 
-            echo "<tr>";
-            echo "<td>" . htmlspecialchars($row['car_id']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['car_model']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['car_brand']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['car_year']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['car_color']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['meter_reading']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['number_of_rental_days']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['price_per_day']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['included_km_per_day']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['extra_km_price']) . "</td>";
-            echo "<td>" . number_format($base_cost, 2) . " SEK</td>";
-            echo "</tr>";
+            <div class="car-card">
+                <p><strong><?= htmlspecialchars($car['car_brand'] . ' ' . $car['car_model']) ?></strong> — <?= htmlspecialchars($car['price_per_day']) ?> kr/dag</p>
+
+               <img src="../uploads/<?= htmlspecialchars($image) ?>" alt="<?= htmlspecialchars($car['car_model']) ?>">
+
+                <div class="card-buttons">
+                    <button type="button" onclick="info(this)" class="btn">Mer</button>
+
+                    <?php if ($_SESSION['role'] === 'Admin'): ?>
+                        <a href="admin/car_admin.php?edit_id=<?= (int)$car['car_id'] ?>" class="btn">Edit Car</a>
+                    <?php endif; ?>
+                </div>
+
+                <div class="merInfo">
+                    <p>Årsmodell: <?= htmlspecialchars($car['car_year']) ?> | Färg: <?= htmlspecialchars($car['car_color']) ?></p>
+                    <p>Mätarställning: <?= htmlspecialchars($car['meter_reading']) ?> km</p>
+                    <p>Inkluderat: <?= htmlspecialchars($car['included_km_per_day']) ?> km/dag (Extra: <?= htmlspecialchars($car['extra_km_price']) ?> kr/km)</p>
+                    <p>Grundpris (<?= (int)$car['number_of_rental_days'] ?> dagar): <strong><?= number_format($base_cost, 2) ?> SEK</strong></p>
+                </div>
+            </div>
+        <?php endwhile; ?>
+    </div>
+
+    <script>
+        function info(button) {
+            const card = button.closest('.car-card');
+            const merInfo = card.querySelector('.merInfo');
+            if (merInfo.style.display === 'block') {
+                merInfo.style.display = 'none';
+                button.textContent = 'Mer';
+            } else {
+                merInfo.style.display = 'block';
+                button.textContent = 'Mindre';
+            }
         }
-        ?>
-        </tbody>
-    </table>
+    </script>
 
-    <a href="add_car.php">Add New Car</a>
-    
 </body>
+
 </html>
