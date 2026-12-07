@@ -52,20 +52,20 @@ if (isset($_POST['submit'])) {
 
         //if (addUser($_POST)) {
 
-            // $_SESSION['username'] = $username;
-            //  $_SESSION['name'] = $name;
-            //  $_SESSION['email'] = $email;
-            // $_SESSION['password'] = $password;
+        // $_SESSION['username'] = $username;
+        //  $_SESSION['name'] = $name;
+        //  $_SESSION['email'] = $email;
+        // $_SESSION['password'] = $password;
 
-            //header("Location: add_employee.php");
+        //header("Location: add_employee.php");
 
-             // header("Location: ../../index_admin.php");
-            //  exit();
-           //} else {
-       //     $error = true;
-     //   }
-   // } else {
-      //  $error = true;
+        // header("Location: ../../index_admin.php");
+        //  exit();
+        //} else {
+        //     $error = true;
+        //   }
+        // } else {
+        //  $error = true;
     }
 }
 // Hämta användarna från databasen
@@ -113,16 +113,18 @@ if (isset($_GET['username'])) {
 
 <body>
 
-       <nav class="nav">
+    <nav class="nav">
         <ul class="nav-left">
-            <li><a href="add_employee.php">Add Employee</a></li>
             <li><a href="employee.php">Employees</a></li>
             <li><a href="car_admin.php">Add Cars</a></li>
+            <li><a href="car_admin.php">Cars</a></li>
             <li><a href="customer.php">Customers</a></li>
+            <li><a href="bookings.php">Bookings</a></li>
         </ul>
 
         <ul class="nav-right">
             <li><a href="../../logout.php">Log out</a></li>
+            <li><a href="index_admin.php">home</a></li>
         </ul>
     </nav>
 

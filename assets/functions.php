@@ -188,13 +188,25 @@ function deleteCar($car_id)
     return $stmt->execute();
 }
 
-function calculate_total_price($number_of_rental_days, $price_per_day, $included_km_per_day, $extra_km_price, $total_km_driven)
+function calculate_total_price($number_of_rental_days, $price_per_day, $included_km_per_day, $extra_km_price, $total_km_driven, $with_driver = false)
 {
     $base_price = $number_of_rental_days * $price_per_day;
     $extra_km = max(0, $total_km_driven - ($number_of_rental_days * $included_km_per_day));
     $extra_km_cost = $extra_km * $extra_km_price;
 
+    $driver_cost = $with_driver ? ($number_of_rental_days * 500) : 0; // Assuming a fixed cost of 500 SEK per day for the driver
+
     return $base_price + $extra_km_cost;
+}
+
+function get_Driver(){
+
+global $taxi;
+
+$sql = "SELECT id, name FROM employee WHERE role = 'Employee' ORDER BY name ASC";
+$stmt = $taxi->prepare($sql);
+$stmt->execute();
+return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function Get_car_by_id($car_id)
@@ -243,4 +255,44 @@ function edit_car($car)
     }
     return ($stmt->execute());
     
+}
+
+function getBookings()
+{
+    global $taxi;
+$sql = "SELECT 
+                resor.id AS booking_id,
+                resor.date,
+                resor.time,
+                resor.status,
+                resor.employee_id,
+                users.name AS customer_name,
+                cars.car_brand,
+                cars.car_model,
+                cars.price_per_day,
+                employee.name AS driver_name,
+                payment.amount AS total_price
+            FROM resor
+            INNER JOIN users ON resor.user_id = users.id
+            INNER JOIN cars ON resor.cars_id = cars.car_id
+            LEFT JOIN employee ON resor.employee_id = employee.id
+            LEFT JOIN payment ON payment.resa_id = resor.id
+            ORDER BY resor.date DESC, resor.time DESC";
+    $stmt = $taxi->prepare($sql);
+    $stmt->execute();
+    return $stmt;
+}
+
+function uppdate_booking ($resa_id, $status, $employee_id = null){
+    
+    global $taxi;
+
+    $sql = "UPDATE resor SET status = :status, employee_id = :employee_id WHERE id = :resa_id";
+    
+    $stmt = $taxi->prepare($sql);
+    $stmt->bindValue(':status', $status);
+    $stmt->bindValue(':employee_id', $employee_id, $employee_id === null ? PDO::PARAM_INT : PDO::PARAM_STR);
+    $stmt->bindValue(':resa_id', (int) $resa_id, PDO::PARAM_INT);
+
+    return $stmt->execute();
 }

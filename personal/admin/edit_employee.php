@@ -96,14 +96,15 @@ $row = getUsers();
     
     <nav class="nav">
         <ul class="nav-left">
-            <li><a href="add_employee.php">Add Employee</a></li>
             <li><a href="employee.php">Employees</a></li>
             <li><a href="car_admin.php">Add Cars</a></li>
+            <li><a href="car_admin.php">Cars</a></li>
             <li><a href="customer.php">Customers</a></li>
         </ul>
 
         <ul class="nav-right">
             <li><a href="../../logout.php">Log out</a></li>
+            <li><a href="index_admin.php">home</a></li>
         </ul>
     </nav>
 

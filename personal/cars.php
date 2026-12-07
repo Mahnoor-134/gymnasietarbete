@@ -27,12 +27,13 @@ $cars = getCars();
     <nav class="nav">
         <ul>
             <?php if ($_SESSION['role'] === 'Admin'): ?>
-                <li><a href="admin/index_admin.php">Admin Dashboard</a></li>
+                <li><a href="admin/index_admin.php">Admin homepage</a></li>
                 <li><a href="admin/car_admin.php">Manage Cars</a></li>
             <?php else: ?>
                 <li><a href="employee/index_employee.php">Employee Dashboard</a></li>
             <?php endif; ?>
             <li><a href="../logout.php">Logga ut</a></li>
+           
         </ul>
     </nav>
 

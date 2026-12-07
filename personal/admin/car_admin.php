@@ -177,6 +177,7 @@ $cars = getCars();
 
         <ul class="nav-right">
             <li><a href="../../logout.php">Log out</a></li>
+            <li><a href="index_admin.php">home</a></li>
         </ul>
     </nav>
 
