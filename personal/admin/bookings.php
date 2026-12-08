@@ -19,6 +19,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_booking'])) {
     $stmt->bindParam(':status', $status);
     $stmt->bindParam(':employee_id', $employee_id, $employee_id === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
     $stmt->bindParam(':id', $booking_id, PDO::PARAM_INT);
+    $stmt->execute();
 
    header ('location:' . $_SERVER['PHP_SELF'] . '?updated=1');
     exit();
@@ -49,7 +50,7 @@ $employees =$taxi->query("SELECT id, name FROM employee ORDER BY name ASC")->fet
         </ul>
 
         <ul class="nav-right">
-            <li><a href="index_admin.php">home</a></li>
+            <li><a href="index_admin.php">Home</a></li>
             <li><a href="../../logout.php">Log out</a></li>
             
         </ul>
@@ -69,6 +70,7 @@ $employees =$taxi->query("SELECT id, name FROM employee ORDER BY name ASC")->fet
             </tr>  
         </thead>
         <tbody>
+            
             <?php if (empty($bookings)): ?>
                 <tr>
                     <td colspan="7">No bookings found.</td>
@@ -77,15 +79,16 @@ $employees =$taxi->query("SELECT id, name FROM employee ORDER BY name ASC")->fet
 
             <?php foreach ($bookings as $booking): ?>
                 <tr>
-                    <td><?php echo htmlspecialchars($booking['id']); ?></td>
+                    <td><?php echo (int)$booking['booking_id']; ?></td>
                     <td><?php echo htmlspecialchars($booking['customer_name']); ?></td>
                     <td><?php echo htmlspecialchars($booking['car_model']); ?></td>
                     <td><?php echo htmlspecialchars($booking['date_time']); ?></td>
-                    <td><?php echo htmlspecialchars($booking['driver_name'] ?? 'N/A'); ?></td>
-                    <td><?php echo htmlspecialchars($booking['total_price']); ?></td>
+                    <td><?php echo htmlspecialchars($booking['driver_name'] ?? 'Self-drive'); ?></td>
+                    <td><?php echo htmlspecialchars($booking['total_price'] ?? '0'); ?>SEK</td>
                     <td>
                         <form method="post" action="">
-                            <input type="hidden" name="booking_id" value="<?php echo htmlspecialchars($booking['id']); ?>">
+                            <input type="hidden" name="booking_id" value="<?php echo (int)$booking['booking_id']; ?>">
+                           
                             <select name="status">
                                 <option value="Pending" <?php if ($booking['status'] === 'Pending') echo 'selected'; ?>>Pending</option>
                                 <option value="Confirmed" <?php if ($booking['status'] === 'Confirmed') echo 'selected'; ?>>Confirmed</option>
@@ -94,9 +97,9 @@ $employees =$taxi->query("SELECT id, name FROM employee ORDER BY name ASC")->fet
                             </select>
 
                             <select name="employee_id">
-                                <option value="">Select Driver</option>
+                                <option value="">Self Driver (no driver)</option>
                                 <?php foreach ($employees as $employee): ?>
-                                    <option value="<?php echo htmlspecialchars($employee['id']); ?>" <?php if ($booking['employee_id'] == $employee['id']) echo 'selected'; ?>>
+                                    <option value="<?php echo (int)$employee['id']; ?>" <?php if ($booking['employee_id'] == $employee['id']) echo 'selected'; ?>>
                                         <?php echo htmlspecialchars($employee['name']); ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -107,6 +110,9 @@ $employees =$taxi->query("SELECT id, name FROM employee ORDER BY name ASC")->fet
                     </td>
                 </tr>
             <?php endforeach; ?>
+            <?php endif; ?>
+        </tbody>
+    </table>
 
 </body>
 </html>

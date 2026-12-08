@@ -196,7 +196,7 @@ function calculate_total_price($number_of_rental_days, $price_per_day, $included
 
     $driver_cost = $with_driver ? ($number_of_rental_days * 500) : 0; // Assuming a fixed cost of 500 SEK per day for the driver
 
-    return $base_price + $extra_km_cost;
+    return $base_price + $extra_km_cost + $driver_cost;
 }
 
 function get_Driver(){
@@ -262,16 +262,13 @@ function getBookings()
     global $taxi;
 $sql = "SELECT 
                 resor.id AS booking_id,
-                resor.date,
-                resor.time,
+                CONCAT(resor.date, ' ', LEFT(resor.time, 5)) AS date_time,
                 resor.status,
                 resor.employee_id,
                 users.name AS customer_name,
-                cars.car_brand,
-                cars.car_model,
-                cars.price_per_day,
+                CONCAT(cars.car_brand, ' ', cars.car_model) AS car_model,
                 employee.name AS driver_name,
-                payment.amount AS total_price
+                COALESCE(payment.amount, cars.price_per_day) AS total_price
             FROM resor
             INNER JOIN users ON resor.user_id = users.id
             INNER JOIN cars ON resor.cars_id = cars.car_id
@@ -280,7 +277,7 @@ $sql = "SELECT
             ORDER BY resor.date DESC, resor.time DESC";
     $stmt = $taxi->prepare($sql);
     $stmt->execute();
-    return $stmt;
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function uppdate_booking ($resa_id, $status, $employee_id = null){
@@ -291,8 +288,28 @@ function uppdate_booking ($resa_id, $status, $employee_id = null){
     
     $stmt = $taxi->prepare($sql);
     $stmt->bindValue(':status', $status);
-    $stmt->bindValue(':employee_id', $employee_id, $employee_id === null ? PDO::PARAM_INT : PDO::PARAM_STR);
+    $stmt->bindValue(':employee_id', $employee_id, $employee_id === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
     $stmt->bindValue(':resa_id', (int) $resa_id, PDO::PARAM_INT);
 
     return $stmt->execute();
+}
+
+
+function getCustomers()
+{
+    global $taxi;
+    $sql = "SELECT 
+                users.id ,
+                users.name,
+                users.email,
+                users.phone,
+                COUNT(resor.id) AS total_bookings
+            FROM users
+            LEFT JOIN resor ON resor.user_id = users.id
+            GROUP BY users.id, users.name, users.email, users.phone
+            ORDER BY total_bookings DESC";
+
+    $stmt = $taxi->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
