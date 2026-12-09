@@ -199,14 +199,15 @@ function calculate_total_price($number_of_rental_days, $price_per_day, $included
     return $base_price + $extra_km_cost + $driver_cost;
 }
 
-function get_Driver(){
+function get_Driver()
+{
 
-global $taxi;
+    global $taxi;
 
-$sql = "SELECT id, name FROM employee WHERE role = 'Employee' ORDER BY name ASC";
-$stmt = $taxi->prepare($sql);
-$stmt->execute();
-return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $sql = "SELECT id, name FROM employee WHERE role = 'Employee' ORDER BY name ASC";
+    $stmt = $taxi->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function Get_car_by_id($car_id)
@@ -254,13 +255,12 @@ function edit_car($car)
         $stmt->bindValue(':image', $car['image']);
     }
     return ($stmt->execute());
-    
 }
 
 function getBookings()
 {
     global $taxi;
-$sql = "SELECT 
+    $sql = "SELECT 
                 resor.id AS booking_id,
                 CONCAT(resor.date, ' ', LEFT(resor.time, 5)) AS date_time,
                 resor.status,
@@ -280,12 +280,13 @@ $sql = "SELECT
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-function uppdate_booking ($resa_id, $status, $employee_id = null){
-    
+function uppdate_booking($resa_id, $status, $employee_id = null)
+{
+
     global $taxi;
 
     $sql = "UPDATE resor SET status = :status, employee_id = :employee_id WHERE id = :resa_id";
-    
+
     $stmt = $taxi->prepare($sql);
     $stmt->bindValue(':status', $status);
     $stmt->bindValue(':employee_id', $employee_id, $employee_id === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
@@ -303,13 +304,77 @@ function getCustomers()
                 users.name,
                 users.email,
                 users.phone,
+                users.adress,
+                users.postal_adress,
                 COUNT(resor.id) AS total_bookings
             FROM users
             LEFT JOIN resor ON resor.user_id = users.id
-            GROUP BY users.id, users.name, users.email, users.phone
+            GROUP BY users.id, users.name, users.email, users.phone, users.adress, users.postal_adress
             ORDER BY total_bookings DESC";
 
     $stmt = $taxi->prepare($sql);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+function editCustomer($felt)
+{
+    global $taxi;
+
+    if (!empty($felt['password'])) {
+
+
+        $sql = "
+    UPDATE users 
+    SET name =:name,
+        email=:email,
+        phone=:phone,
+        password=:password,
+        adress=:adress,
+        postal_adress=:postal_adress
+
+         Where id=:id";
+
+        $stmt = $taxi->prepare($sql);
+
+        $hashedPassword = password_hash($felt['password'], PASSWORD_DEFAULT);
+
+        $stmt->bindValue(':name', $felt['name']);
+        $stmt->bindValue(':email', $felt['email']);
+        $stmt->bindValue(':password', $hashedPassword);
+        $stmt->bindValue(':id', $felt['customer_id']);
+        $stmt->bindValue(':adress', $felt['adress']);
+        $stmt->bindValue(':postal_adress', $felt['postal_adress']);
+    } else {
+        $sql = "
+    UPDATE users 
+    SET name =: name,
+        email =: email,
+        phone =: phone,
+        adress =: adress,
+        postal_adress = :postal_adress
+         Where id =: id";
+
+        $stmt = $taxi->prepare($sql);
+
+        $stmt->bindValue(':name', $felt['name']);
+        $stmt->bindValue(':email', $felt['email']);
+        $stmt->bindValue(':phone', $felt['phone']);
+        $stmt->bindValue(':adress', $felt['adress']);
+        $stmt->bindValue(':postal_adress', $felt['postal_adress']);
+        $stmt->bindValue(':id', (int)$felt['id'], PDO::PARAM_INT);
+    }
+
+    return ($stmt->execute());
+}
+
+function getCustomerById($customer_id)
+{
+    global $taxi;
+    $sql = "SELECT * FROM users WHERE id = :customer_id";
+    $stmt = $taxi->prepare($sql);
+    $stmt->bindValue(':customer_id', (int)$customer_id, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetch(PDO::FETCH_ASSOC);
 }

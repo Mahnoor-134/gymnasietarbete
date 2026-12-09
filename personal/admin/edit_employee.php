@@ -98,7 +98,7 @@ $row = getUsers();
         <ul class="nav-left">
             <li><a href="employee.php">Employees</a></li>
             <li><a href="car_admin.php">Add Cars</a></li>
-            <li><a href="car_admin.php">Cars</a></li>
+            <li><a href="../cars.php">Cars</a></li>
             <li><a href="customer.php">Customers</a></li>
         </ul>
 

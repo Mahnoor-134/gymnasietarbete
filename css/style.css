@@ -258,3 +258,43 @@ th {
   gap: 10px;
   margin-top: 12px;
 }
+
+
+.hero2 {
+    height: 500px;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+        url('car.jpg') no-repeat center center;
+
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+}
+
+.hero-content2 h1 {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.hero-content2 p {
+    font-size: 20px;
+    margin-bottom: 30px;
+}
+
+.hero-btn2 {
+    display: inline-block;
+    padding: 14px 30px;
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.hero-btn2:hover {
+    background: #0056b3;
+}
